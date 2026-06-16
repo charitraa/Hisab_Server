@@ -1,0 +1,30 @@
+/.claude
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Virtual environment
+env/
+venv/
+.venv/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Local dev Postgres data directory (created by the bootstrap instructions)
+.pgdata/
+
+# Environment
+.env
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
