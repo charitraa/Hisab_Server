@@ -3,17 +3,28 @@
 from rest_framework import serializers
 
 from budgets.models import Budget, BudgetAlert
+from categories.models import Category
 
 
 class BudgetSerializer(serializers.ModelSerializer):
-    """Read/write serializer for a budget (no computed fields)."""
+    """Read/write serializer for a budget (no computed fields).
 
+    The client speaks `category_id` (nullable for an overall budget), so expose
+    the FK under that name for both reading and writing.
+    """
+
+    category_id = serializers.PrimaryKeyRelatedField(
+        source='category',
+        queryset=Category.objects.all(),
+        required=False,
+        allow_null=True,
+    )
     category_name = serializers.CharField(source='category.name', read_only=True, default=None)
 
     class Meta:
         model = Budget
         fields = [
-            'id', 'category', 'category_name', 'amount_limit',
+            'id', 'category_id', 'category_name', 'amount_limit',
             'period', 'alert_at_percentage', 'is_active', 'created_at',
         ]
         read_only_fields = ['id', 'category_name', 'is_active', 'created_at']

@@ -19,8 +19,10 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user, tokens = UserService.register(**serializer.validated_data)
+        # Flatten the JWT pair into `data` so the client reads access/refresh
+        # at the top level: {"data": {"access", "refresh", "user"}}.
         return success_response(
-            data={'user': UserSerializer(user).data, 'tokens': tokens},
+            data={**tokens, 'user': UserSerializer(user).data},
             message='Registration successful.',
             status=status.HTTP_201_CREATED,
         )
@@ -34,8 +36,10 @@ class LoginView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user, tokens = UserService.login(**serializer.validated_data)
+        # Flatten the JWT pair into `data` so the client reads access/refresh
+        # at the top level: {"data": {"access", "refresh", "user"}}.
         return success_response(
-            data={'user': UserSerializer(user).data, 'tokens': tokens},
+            data={**tokens, 'user': UserSerializer(user).data},
             message='Login successful.',
         )
 
