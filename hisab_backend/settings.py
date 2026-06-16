@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'budgets',
     'sms_templates',
     'merchant_mappings',
+    'dashboard',
 ]
 
 MIDDLEWARE = [

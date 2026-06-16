@@ -32,3 +32,14 @@ class CategoryRepository:
     @staticmethod
     def create(user, **fields):
         return Category.objects.create(user=user, is_global=False, **fields)
+
+    @staticmethod
+    def soft_delete(user, category_id):
+        """Soft-delete a user-owned category. Returns True if deleted, False if not found."""
+        updated = Category.objects.filter(
+            id=category_id,
+            user=user,
+            is_global=False,
+            is_active=True,
+        ).update(is_active=False)
+        return updated > 0

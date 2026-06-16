@@ -10,6 +10,7 @@ OTHER_CATEGORY_NAME = 'Other'
 class Category(models.Model):
     name = models.CharField(max_length=100)
     icon = models.CharField(max_length=50, blank=True, default='')
+    color_hex = models.CharField(max_length=7, blank=True, default='')
     # Global categories are seeded defaults shared by everyone; user
     # categories belong to a single user.
     is_global = models.BooleanField(default=False)

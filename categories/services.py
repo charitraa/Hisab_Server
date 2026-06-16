@@ -11,8 +11,12 @@ class CategoryService:
         return cls.repository.for_user(user)
 
     @classmethod
-    def create_for_user(cls, user, name, icon=''):
-        return cls.repository.create(user=user, name=name, icon=icon)
+    def create_for_user(cls, user, name, icon='', color_hex=''):
+        return cls.repository.create(user=user, name=name, icon=icon, color_hex=color_hex)
+
+    @classmethod
+    def delete_for_user(cls, user, category_id):
+        return cls.repository.soft_delete(user=user, category_id=category_id)
 
     @classmethod
     def get_other_category(cls):

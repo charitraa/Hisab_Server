@@ -9,6 +9,15 @@ class TransactionType(models.TextChoices):
     CREDIT = 'credit', 'Credit'
 
 
+class TransactionSource(models.TextChoices):
+    MANUAL = 'manual', 'Manual'
+    ESEWA = 'esewa', 'eSewa'
+    KHALTI = 'khalti', 'Khalti'
+    FONEPAY = 'fonepay', 'FonePay'
+    BANK_SMS = 'bank_sms', 'Bank SMS'
+    UNKNOWN = 'unknown', 'Unknown'
+
+
 class Transaction(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -21,12 +30,18 @@ class Transaction(models.Model):
         choices=TransactionType.choices,
     )
     merchant = models.CharField(max_length=255, blank=True, default='')
+    description = models.TextField(blank=True, default='')
     category = models.ForeignKey(
         'categories.Category',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name='transactions',
+    )
+    source = models.CharField(
+        max_length=20,
+        choices=TransactionSource.choices,
+        default=TransactionSource.MANUAL,
     )
     balance = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     raw_sms = models.TextField(blank=True, default='')
