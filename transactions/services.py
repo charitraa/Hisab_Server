@@ -33,6 +33,9 @@ class TransactionService:
         if merchant_name is not None:
             merchant = merchant_name
 
+        # raw_sms is a non-nullable text column; the frontend may send null
+        raw_sms = raw_sms or ''
+
         if category is None and merchant:
             category = MerchantMappingService.resolve_category(user=user, merchant=merchant)
 
