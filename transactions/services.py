@@ -3,7 +3,6 @@
 from django.utils import timezone
 
 from budgets.services import BudgetService
-from merchant_mappings.services import MerchantMappingService
 from transactions.repositories import TransactionRepository
 
 
@@ -35,9 +34,6 @@ class TransactionService:
 
         # raw_sms is a non-nullable text column; the frontend may send null
         raw_sms = raw_sms or ''
-
-        if category is None and merchant:
-            category = MerchantMappingService.resolve_category(user=user, merchant=merchant)
 
         transaction = cls.repository.create(
             user=user,

@@ -47,8 +47,6 @@ INSTALLED_APPS = [
     'categories',
     'transactions',
     'budgets',
-    'sms_templates',
-    'merchant_mappings',
     'dashboard',
 ]
 
