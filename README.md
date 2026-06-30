@@ -35,14 +35,13 @@ implemented in `core/responses.py`, with errors wrapped by
 
 ### Apps
 
-| App                 | Responsibility                                                        |
-|---------------------|-----------------------------------------------------------------------|
-| `users`             | Custom phone-number `User`, JWT register/login/refresh                |
-| `categories`        | Global + user spending categories, the `Other` fallback              |
-| `transactions`      | `Transaction` model; orchestrates categorisation + budget check       |
-| `budgets`           | `Budget` + `BudgetAlert`, post-transaction threshold checks, FCM hook |
-| `sms_templates`     | Versioned SMS-parsing templates for the client (public read)          |
-| `merchant_mappings` | Merchant→category resolution (user override → global → Other)         |
+| App            | Responsibility                                                        |
+|----------------|-----------------------------------------------------------------------|
+| `users`        | Custom phone-number `User`, JWT register/login/refresh                |
+| `categories`   | Global + user spending categories, the `Other` fallback              |
+| `transactions` | `Transaction` model; orchestrates categorisation + budget check       |
+| `budgets`      | `Budget` + `BudgetAlert`, post-transaction threshold checks, FCM hook |
+| `dashboard`    | Analytics aggregates: summary, daily trend, category/source breakdown, top merchants |
 
 ## Setup
 
@@ -59,8 +58,6 @@ Point `.env` at a running PostgreSQL with a `hisab` database/role, then:
 ```bash
 ./env/bin/python manage.py migrate
 ./env/bin/python manage.py seed_categories
-./env/bin/python manage.py seed_merchant_mappings   # run after seed_categories
-./env/bin/python manage.py seed_sms_templates
 ./env/bin/python manage.py createsuperuser           # phone_number + full_name
 ./env/bin/python manage.py runserver
 ```
@@ -105,14 +102,14 @@ A debit transaction crossing a budget's `alert_at_percentage` creates one
 `BudgetAlert` per budget per period and calls the
 `BudgetService.send_budget_alert_push()` FCM placeholder.
 
-### SMS templates (`/api/sms-templates/`)
-- `GET` — **public**, active templates; response carries `X-Templates-Version`
-  (the global max version). Supports `?since_version=N` to fetch only changes.
-- `POST` / `PUT {id}/` / `DELETE {id}/` — **admin only** (`is_staff`).
-  Writes auto-increment the global version; delete is a soft `is_active=False`.
+### Dashboard (`/api/dashboard/`)
+All endpoints accept an optional `?month=YYYY-MM` query param to scope results
+to a specific month (defaults to the current month).
 
-### Merchant mappings (`/api/merchant-mappings/`)
-- `GET` own overrides + globals · `POST` create personal override
-- `PUT {id}/` · `DELETE {id}/` — own overrides only
-
-Resolution order: user overrides (by priority) → global mappings → `Other`.
+| Method | Path               | Description                                   |
+|--------|--------------------|-----------------------------------------------|
+| GET    | `summary/`         | Total spent, income, net, transaction count   |
+| GET    | `daily-trend/`     | Per-day spending totals for the month         |
+| GET    | `by-category/`     | Spending grouped by category                  |
+| GET    | `top-merchants/`   | Top merchants by total spend                  |
+| GET    | `source-breakdown/`| Spending split by transaction source          |
